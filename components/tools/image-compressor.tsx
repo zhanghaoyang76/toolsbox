@@ -86,28 +86,42 @@ export function ImageCompressor() {
 
   return (
     <section className="tool-panel">
-      <div className="field">
-        <label htmlFor="image-file">选择图片</label>
-        <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={compress} />
+      <div className="tool-panel-header">
+        <div className="tool-title">
+          <span className="tool-title-mark" aria-hidden="true">
+            ◩
+          </span>
+          <div>
+            <h1>图片压缩</h1>
+            <p>选择 JPG、PNG 或 WebP 图片，在浏览器内压缩并下载。</p>
+          </div>
+        </div>
       </div>
 
-      <div className="field">
-        <label htmlFor="quality">压缩质量：{Math.round(quality * 100)}%</label>
-        <input
-          id="quality"
-          type="range"
-          min="0.2"
-          max="0.95"
-          step="0.01"
-          value={quality}
-          onChange={(event) => setQuality(Number(event.target.value))}
-        />
+      <div className="editor-grid">
+        <div className="field">
+          <label htmlFor="image-file">选择图片</label>
+          <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" onChange={compress} />
+        </div>
+
+        <div className="field">
+          <label htmlFor="quality">压缩质量：{Math.round(quality * 100)}%</label>
+          <input
+            id="quality"
+            type="range"
+            min="0.2"
+            max="0.95"
+            step="0.01"
+            value={quality}
+            onChange={(event) => setQuality(Number(event.target.value))}
+          />
+        </div>
       </div>
 
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <div className="status-message error">{error}</div> : null}
 
       {result ? (
-        <div className="card">
+        <div className="result-card">
           <span className="tag">Result</span>
           <h2>{saved}</h2>
           <p>
@@ -120,7 +134,7 @@ export function ImageCompressor() {
           </div>
         </div>
       ) : (
-        <p className="notice">图片只在当前浏览器内处理，不会上传到服务器。</p>
+        <div className="status-message">图片只在当前浏览器内处理，不会上传到服务器。</div>
       )}
     </section>
   );

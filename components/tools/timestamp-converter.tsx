@@ -11,7 +11,7 @@ export function TimestampConverter() {
   const now = useMemo(() => new Date(), []);
   const [timestamp, setTimestamp] = useState(String(Math.floor(now.getTime() / 1000)));
   const [dateValue, setDateValue] = useState(toDatetimeLocal(now));
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState("转换结果会显示在这里。");
   const [error, setError] = useState("");
 
   function timestampToDate() {
@@ -29,7 +29,7 @@ export function TimestampConverter() {
     }
 
     setDateValue(toDatetimeLocal(date));
-    setResult(`${date.toLocaleString()} / ${date.toISOString()}`);
+    setResult(`${date.toLocaleString()}\n${date.toISOString()}`);
     setError("");
   }
 
@@ -40,8 +40,9 @@ export function TimestampConverter() {
       return;
     }
 
-    setTimestamp(String(Math.floor(date.getTime() / 1000)));
-    setResult(`秒：${Math.floor(date.getTime() / 1000)}\n毫秒：${date.getTime()}`);
+    const seconds = Math.floor(date.getTime() / 1000);
+    setTimestamp(String(seconds));
+    setResult(`秒：${seconds}\n毫秒：${date.getTime()}`);
     setError("");
   }
 
@@ -52,18 +53,32 @@ export function TimestampConverter() {
 
   return (
     <section className="tool-panel">
-      <div className="field">
-        <label htmlFor="timestamp">Unix 时间戳</label>
-        <input id="timestamp" value={timestamp} onChange={(event) => setTimestamp(event.target.value)} />
+      <div className="tool-panel-header">
+        <div className="tool-title">
+          <span className="tool-title-mark" aria-hidden="true">
+            ◷
+          </span>
+          <div>
+            <h1>时间戳转换</h1>
+            <p>Unix 时间戳和本地时间互转，支持秒与毫秒。</p>
+          </div>
+        </div>
       </div>
-      <div className="field">
-        <label htmlFor="date-value">本地时间</label>
-        <input
-          id="date-value"
-          type="datetime-local"
-          value={dateValue}
-          onChange={(event) => setDateValue(event.target.value)}
-        />
+
+      <div className="editor-grid">
+        <div className="field">
+          <label htmlFor="timestamp">Unix 时间戳</label>
+          <input id="timestamp" value={timestamp} onChange={(event) => setTimestamp(event.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="date-value">本地时间</label>
+          <input
+            id="date-value"
+            type="datetime-local"
+            value={dateValue}
+            onChange={(event) => setDateValue(event.target.value)}
+          />
+        </div>
       </div>
 
       <div className="tool-actions">
@@ -73,13 +88,12 @@ export function TimestampConverter() {
         <button className="button" type="button" onClick={dateToTimestamp}>
           时间转时间戳
         </button>
-        <button className="button" type="button" onClick={copy} disabled={!result}>
+        <button className="button" type="button" onClick={copy}>
           复制结果
         </button>
       </div>
 
-      {error ? <p className="error">{error}</p> : null}
-      <pre className="notice">{result || "转换结果会显示在这里。"}</pre>
+      {error ? <div className="status-message error">{error}</div> : <pre className="result-box">{result}</pre>}
     </section>
   );
 }
