@@ -1,0 +1,23 @@
+export class AppError extends Error {
+  constructor(
+    message: string,
+    public statusCode = 500,
+    public code = "INTERNAL_ERROR",
+    public details?: unknown
+  ) {
+    super(message);
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message = "Validation failed", details?: unknown) {
+    super(message, 400, "VALIDATION_ERROR", details);
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message = "Resource not found") {
+    super(message, 404, "NOT_FOUND");
+  }
+}

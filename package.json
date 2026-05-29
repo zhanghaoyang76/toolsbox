@@ -2,11 +2,19 @@
   "name": "product-lab-blog",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "server"
+  ],
   "scripts": {
     "dev": "next dev",
+    "dev:web": "next dev",
+    "dev:api": "npm --workspace server run dev",
     "build": "next build",
+    "build:api": "npm --workspace server run build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "start:api": "npm --workspace server run start",
+    "lint": "tsc --noEmit",
+    "lint:api": "npm --workspace server run lint"
   },
   "dependencies": {
     "@next/mdx": "^16.0.0",
