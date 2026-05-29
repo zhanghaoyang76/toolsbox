@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "YourName Lab",
-    template: "%s | YourName Lab"
+    default: "ZHY Lab",
+    template: "%s | ZHY Lab"
   },
   description: "A personal product lab for technical writing, small tools, and experiments."
 };
@@ -21,8 +21,8 @@ export default function RootLayout({
       <body>
         <div className="site-shell">
           <header className="site-header">
-            <Link className="brand" href="/" aria-label="YourName Lab 首页">
-              <span>YourName Lab</span>
+            <Link className="brand" href="/" aria-label="ZHY Lab 首页">
+              <span>ZHY Lab</span>
             </Link>
             <SiteNav />
           </header>

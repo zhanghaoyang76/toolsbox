@@ -9,6 +9,7 @@ import { registerContactRoutes } from "./routes/contact.routes.js";
 import { registerConversionRoutes } from "./routes/conversion.routes.js";
 import { registerHealthRoutes } from "./routes/health.routes.js";
 import { registerImageRoutes } from "./routes/image.routes.js";
+import { registerRecognitionRoutes } from "./routes/recognition.routes.js";
 import { registerToolRoutes } from "./routes/tools.routes.js";
 
 export async function buildApp() {
@@ -47,6 +48,7 @@ export async function buildApp() {
   await registerContactRoutes(app);
   await registerConversionRoutes(app);
   await registerImageRoutes(app);
+  await registerRecognitionRoutes(app);
 
   app.setNotFoundHandler((request, reply) => {
     reply.status(404).send({

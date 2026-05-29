@@ -199,7 +199,6 @@ export function WatermarkRepair() {
           </span>
           <div>
             <h1>图片水印修复</h1>
-            <p>上传自己有权编辑的图片，手动框选区域后交给后端做保守修复。</p>
           </div>
         </div>
       </div>
@@ -226,7 +225,7 @@ export function WatermarkRepair() {
           {draft ? <span className="selection-region draft" style={displayRegion(draft)} /> : null}
         </div>
       ) : (
-        <div className="status-message">选择图片后，在预览图上拖拽框选需要修复的区域。</div>
+        null
       )}
 
       <div className="tool-actions">
@@ -243,13 +242,7 @@ export function WatermarkRepair() {
         ) : null}
       </div>
 
-      {error ? (
-        <div className="status-message error">{error}</div>
-      ) : (
-        <div className="status-message">
-          已选择 {regions.length} 个区域。第一版使用区域模糊修复，适合处理自己图片上的小块文字或角标。
-        </div>
-      )}
+      {error ? <div className="status-message error">{error}</div> : null}
     </section>
   );
 }

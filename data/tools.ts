@@ -21,6 +21,13 @@ export const tools = [
     icon: "▧"
   },
   {
+    slug: "digit-recognizer",
+    name: "手写数字识别",
+    summary: "在画板上写 0-9，调用后端 PyTorch CNN 模型识别。",
+    category: "AI Tool",
+    icon: "9"
+  },
+  {
     slug: "json-format",
     name: "JSON 格式化",
     summary: "格式化、压缩、校验 JSON，并复制结果。",

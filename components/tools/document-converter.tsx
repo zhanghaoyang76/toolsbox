@@ -115,7 +115,6 @@ export function DocumentConverter() {
           </span>
           <div>
             <h1>Word/PDF 互转</h1>
-            <p>上传 Word 或 PDF 文件，由后端调用本机转换工具生成结果。</p>
           </div>
         </div>
       </div>
@@ -130,7 +129,7 @@ export function DocumentConverter() {
 
         <div className="field">
           <label htmlFor="target-format">
-            目标格式 <span>{file ? `建议 ${expectedTarget.toUpperCase()}` : "选择文件后自动推荐"}</span>
+            目标格式 <span>{file ? expectedTarget.toUpperCase() : ""}</span>
           </label>
           <select id="target-format" value={targetFormat} onChange={(event) => setTargetFormat(event.target.value as TargetFormat)}>
             <option value="pdf">PDF</option>
@@ -150,13 +149,7 @@ export function DocumentConverter() {
         ) : null}
       </div>
 
-      {error ? (
-        <div className="status-message error">{error}</div>
-      ) : (
-        <div className="status-message">
-          文档会上传到本地后端处理。若本机没有安装 LibreOffice，接口会提示缺少转换依赖。
-        </div>
-      )}
+      {error ? <div className="status-message error">{error}</div> : null}
     </section>
   );
 }

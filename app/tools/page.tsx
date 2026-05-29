@@ -12,7 +12,6 @@ export default function ToolsPage() {
     <main className="page">
       <header className="page-header">
         <h1>工具</h1>
-        <p>一组浏览器本地运行的实用工具，保护隐私，开箱即用。</p>
       </header>
 
       <div className="card-grid">

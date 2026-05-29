@@ -27,3 +27,9 @@ export class DependencyMissingError extends AppError {
     super(message, 503, "CONVERSION_DEPENDENCY_MISSING", details);
   }
 }
+
+export class PythonDependencyError extends AppError {
+  constructor(message = "Python dependency is not available", details?: unknown) {
+    super(message, 503, "PYTHON_DEPENDENCY_MISSING", details);
+  }
+}

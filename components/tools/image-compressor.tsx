@@ -93,7 +93,6 @@ export function ImageCompressor() {
           </span>
           <div>
             <h1>图片压缩</h1>
-            <p>选择 JPG、PNG 或 WebP 图片，在浏览器内压缩并下载。</p>
           </div>
         </div>
       </div>
@@ -134,7 +133,7 @@ export function ImageCompressor() {
           </div>
         </div>
       ) : (
-        <div className="status-message">图片只在当前浏览器内处理，不会上传到服务器。</div>
+        null
       )}
     </section>
   );

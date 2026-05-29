@@ -68,7 +68,6 @@ export function JsonFormatter() {
           </span>
           <div>
             <h1>JSON 格式化</h1>
-            <p>美化、压缩 JSON，支持校验与复制。</p>
           </div>
         </div>
         <div className="tool-actions compact">
@@ -109,11 +108,8 @@ export function JsonFormatter() {
         </button>
       </div>
 
-      {error ? (
-        <div className="status-message error">JSON 解析失败：{error}</div>
-      ) : (
-        <div className="status-message">{copied ? "结果已复制。" : "校验通过，JSON 格式正确。"}</div>
-      )}
+      {error ? <div className="status-message error">JSON 解析失败：{error}</div> : null}
+      {copied ? <div className="status-message">结果已复制。</div> : null}
     </section>
   );
 }

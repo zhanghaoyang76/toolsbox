@@ -60,7 +60,6 @@ export function TimestampConverter() {
           </span>
           <div>
             <h1>时间戳转换</h1>
-            <p>Unix 时间戳和本地时间互转，支持秒与毫秒。</p>
           </div>
         </div>
       </div>
