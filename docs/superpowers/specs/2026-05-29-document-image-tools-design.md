@@ -1,167 +1,167 @@
-# Document Conversion and Watermark Repair Tools Design
+# 文档转换与图片水印修复工具设计
 
-## Summary
+## 概要
 
-Add two backend-backed tools to the existing product lab tools section:
+在现有产品实验室的工具区新增两个由后端支撑的工具：
 
-- Word/PDF conversion for `.doc`, `.docx`, and `.pdf` files.
-- Image watermark repair through user-selected regions on images the user has the right to edit.
+- Word/PDF 互相转换，支持 `.doc`、`.docx`、`.pdf` 文件。
+- 图片水印区域修复，用户在自己有权编辑的图片上手动选择需要处理的区域。
 
-The first version should provide real frontend flows and real backend API contracts. Document conversion may depend on locally installed command-line tools such as LibreOffice. When those tools are unavailable, the API should return a clear dependency error instead of pretending conversion succeeded.
+第一版要提供真实的前端流程和真实的后端 API 契约。文档转换可以依赖本机已安装的命令行工具，例如 LibreOffice。当本机缺少这些依赖时，API 应返回清晰的依赖缺失错误，而不是假装转换成功。
 
-## Goals
+## 目标
 
-- Add two new entries to the tools index and tool sidebar.
-- Reuse the existing Next.js tool page pattern and visual language.
-- Route file-processing work through the Fastify backend.
-- Keep upload, processing, error, and download states clear to the user.
-- Keep processing services isolated from route handlers so future engines can be swapped in.
+- 在工具首页和工具侧边栏中新增两个工具入口。
+- 复用现有 Next.js 工具页模式和视觉风格。
+- 通过 Fastify 后端处理文件上传与转换。
+- 让上传、处理中、错误、成功和下载状态都清晰可见。
+- 将文件处理服务与路由处理器隔离，方便后续替换更强的转换或图片处理引擎。
 
-## Non-Goals
+## 非目标
 
-- No accounts, quotas, payment, or persisted job history.
-- No cloud storage.
-- No OCR-based PDF reconstruction in the first version.
-- No automatic watermark detection in the first version.
-- No promise that protected, scanned, or layout-heavy PDFs convert perfectly.
-- No support for removing watermarks from images the user does not have rights to edit.
+- 不做账号、额度、付费或历史任务记录。
+- 不接入云存储。
+- 第一版不做基于 OCR 的 PDF 重建。
+- 第一版不做自动水印检测。
+- 不承诺受保护、扫描件或复杂排版 PDF 能高保真转换。
+- 不支持处理用户无权编辑的图片水印。
 
-## Tools
+## 工具
 
-### Word/PDF Conversion
+### Word/PDF 互转
 
-Route: `/tools/word-pdf`
+路由：`/tools/word-pdf`
 
-Supported first-version actions:
+第一版支持的动作：
 
-- Word to PDF: `.doc` or `.docx` input, `.pdf` output.
-- PDF to Word: `.pdf` input, `.docx` output.
+- Word 转 PDF：输入 `.doc` 或 `.docx`，输出 `.pdf`。
+- PDF 转 Word：输入 `.pdf`，输出 `.docx`。
 
-UI behavior:
+前端行为：
 
-- User selects a file.
-- User chooses the target format.
-- UI validates extension before upload.
-- User submits the file to the backend.
-- UI shows processing, success, and error states.
-- On success, UI exposes a download button for the converted file.
+- 用户选择文件。
+- 用户选择目标格式。
+- 上传前先校验文件扩展名。
+- 用户提交文件到后端。
+- 页面展示处理中、成功和错误状态。
+- 转换成功后，页面提供下载按钮。
 
-Backend behavior:
+后端行为：
 
-- Endpoint: `POST /api/convert/document`
-- Accepts multipart form data with `file` and `targetFormat`.
-- Validates file extension and target format.
-- Stores the upload in a temporary workspace.
-- Runs the configured conversion command.
-- Returns the converted file as a download response.
-- Cleans temporary files after response handling where practical.
+- 接口：`POST /api/convert/document`
+- 接收 multipart 表单数据，字段包含 `file` 和 `targetFormat`。
+- 校验文件扩展名和目标格式。
+- 将上传文件写入临时工作目录。
+- 执行配置好的转换命令。
+- 将转换后的文件作为下载响应返回。
+- 在可行的情况下清理临时文件。
 
-If LibreOffice or another required local dependency is unavailable, the endpoint returns a structured error with code `CONVERSION_DEPENDENCY_MISSING`.
+如果 LibreOffice 或其他本机依赖不可用，接口返回结构化错误，错误码为 `CONVERSION_DEPENDENCY_MISSING`。
 
-### Image Watermark Repair
+### 图片水印区域修复
 
-Route: `/tools/watermark-remove`
+路由：`/tools/watermark-remove`
 
-Supported first-version action:
+第一版支持的动作：
 
-- User uploads a PNG, JPEG, or WebP image.
-- User draws one or more rectangular regions over areas they want repaired.
-- Backend applies a conservative repair effect to the selected regions.
-- User downloads the processed image.
+- 用户上传 PNG、JPEG 或 WebP 图片。
+- 用户在图片上绘制一个或多个矩形区域。
+- 后端对选中区域应用保守的修复效果。
+- 用户下载处理后的图片。
 
-UI behavior:
+前端行为：
 
-- User selects an image.
-- UI renders an image preview.
-- User drags to create repair rectangles.
-- User can clear selected regions.
-- User submits image and regions to the backend.
-- UI shows processing, success, and error states.
-- On success, UI exposes a download button.
+- 用户选择图片。
+- 页面渲染本地图片预览。
+- 用户拖拽创建修复矩形。
+- 用户可以清空已选区域。
+- 用户提交图片和区域数据到后端。
+- 页面展示处理中、成功和错误状态。
+- 处理成功后，页面提供下载按钮。
 
-Backend behavior:
+后端行为：
 
-- Endpoint: `POST /api/images/watermark-remove`
-- Accepts multipart form data with `file` and `regions`.
-- Validates image type and region bounds.
-- Applies a simple deterministic repair pass to selected rectangles.
-- Returns the processed image as a download response.
+- 接口：`POST /api/images/watermark-remove`
+- 接收 multipart 表单数据，字段包含 `file` 和 `regions`。
+- 校验图片类型和区域边界。
+- 对选中的矩形区域应用简单、确定性的修复处理。
+- 将处理后的图片作为下载响应返回。
 
-The first implementation should favor predictable behavior over a complex AI-like promise. A region blur or nearby-pixel fill is acceptable for version one as long as the UI does not describe it as automatic watermark removal.
+第一版应优先保证行为可预测，而不是承诺复杂的 AI 式效果。区域模糊或邻近像素填充都可以作为第一版方案，但前端文案不能把它描述成自动水印移除。
 
-## Architecture
+## 架构
 
-Frontend additions:
+前端新增：
 
-- Add tool metadata in `data/tools.ts`.
-- Add `/tools/word-pdf/page.tsx`.
-- Add `/tools/watermark-remove/page.tsx`.
-- Add `components/tools/document-converter.tsx`.
-- Add `components/tools/watermark-repair.tsx`.
+- 在 `data/tools.ts` 中增加工具元数据。
+- 新增 `/tools/word-pdf/page.tsx`。
+- 新增 `/tools/watermark-remove/page.tsx`。
+- 新增 `components/tools/document-converter.tsx`。
+- 新增 `components/tools/watermark-repair.tsx`。
 
-Backend additions:
+后端新增：
 
-- Register multipart upload support.
-- Add `server/src/routes/conversion.routes.ts`.
-- Add `server/src/routes/image.routes.ts`.
-- Add `server/src/services/document-conversion.ts`.
-- Add `server/src/services/image-repair.ts`.
+- 注册 multipart 上传支持。
+- 新增 `server/src/routes/conversion.routes.ts`。
+- 新增 `server/src/routes/image.routes.ts`。
+- 新增 `server/src/services/document-conversion.ts`。
+- 新增 `server/src/services/image-repair.ts`。
 
-Route handlers should only parse requests, call services, and shape responses. Conversion and image-processing details belong in services.
+路由处理器只负责解析请求、调用服务和组织响应。转换细节和图片处理细节放在 service 中。
 
-## Data Flow
+## 数据流
 
-Document conversion:
+文档转换：
 
-1. User selects a document in the browser.
-2. Browser posts multipart data to `/api/convert/document`.
-3. Fastify validates input.
-4. Document conversion service writes temporary files and invokes the conversion engine.
-5. API returns the converted file.
-6. Browser creates a download link from the response blob.
+1. 用户在浏览器中选择文档。
+2. 浏览器将 multipart 数据提交到 `/api/convert/document`。
+3. Fastify 校验输入。
+4. 文档转换服务写入临时文件，并调用转换引擎。
+5. API 返回转换后的文件。
+6. 浏览器基于响应 blob 创建下载链接。
 
-Image repair:
+图片修复：
 
-1. User selects an image in the browser.
-2. Browser renders a local preview and records selected rectangles.
-3. Browser posts multipart data to `/api/images/watermark-remove`.
-4. Fastify validates input and region bounds.
-5. Image repair service processes selected regions.
-6. API returns the processed image.
-7. Browser creates a download link from the response blob.
+1. 用户在浏览器中选择图片。
+2. 浏览器渲染本地预览，并记录用户选择的矩形区域。
+3. 浏览器将 multipart 数据提交到 `/api/images/watermark-remove`。
+4. Fastify 校验输入和区域边界。
+5. 图片修复服务处理选中区域。
+6. API 返回处理后的图片。
+7. 浏览器基于响应 blob 创建下载链接。
 
-## Error Handling
+## 错误处理
 
-Frontend:
+前端：
 
-- Show unsupported file type before upload.
-- Show missing file or missing target format inline.
-- Disable submit buttons while processing.
-- Preserve the selected file and options after recoverable errors.
-- Render backend error messages without crashing the page.
+- 上传前提示不支持的文件类型。
+- 对缺少文件或缺少目标格式给出内联提示。
+- 处理期间禁用提交按钮。
+- 可恢复错误发生后，保留用户已选文件和选项。
+- 渲染后端错误信息，不能让页面崩溃。
 
-Backend:
+后端：
 
-- Return `400` for invalid file type, invalid target format, missing file, or invalid regions.
-- Return `503` for missing local conversion dependency.
-- Return `500` for unexpected processing failures.
-- Reuse the existing API error shape where possible.
+- 文件类型无效、目标格式无效、缺少文件或区域无效时返回 `400`。
+- 本机转换依赖缺失时返回 `503`。
+- 未预期的处理失败返回 `500`。
+- 尽量复用现有 API 错误响应结构。
 
-## Testing Plan
+## 测试计划
 
-- Run `npm run lint`.
-- Run `npm run lint:api`.
-- Verify both tools appear on `/tools` and in `ToolPageShell`.
-- Verify unsupported files are rejected on the client.
-- Verify backend rejects missing file, invalid target format, and invalid regions.
-- Verify dependency-missing conversion errors are clear when local conversion tools are unavailable.
-- Verify image repair returns a downloadable image for a valid image and region.
-- Verify pages remain usable on desktop and mobile widths.
+- 运行 `npm run lint`。
+- 运行 `npm run lint:api`。
+- 验证两个新工具出现在 `/tools` 和 `ToolPageShell` 侧边栏中。
+- 验证前端能拒绝不支持的文件类型。
+- 验证后端能拒绝缺少文件、无效目标格式和无效区域。
+- 验证本机转换工具不可用时，文档转换接口能返回清晰的依赖缺失错误。
+- 验证有效图片和有效区域能返回可下载的处理后图片。
+- 验证桌面和移动端宽度下页面都可用。
 
-## Implementation Notes
+## 实现备注
 
-- Keep this first version small and replaceable.
-- Do not add a database or background queue.
-- Do not introduce authentication.
-- Prefer built-in Node APIs and small focused dependencies.
-- Do not change existing tools except where the shared tools list naturally adds new entries.
+- 第一版保持小而可替换。
+- 不新增数据库或后台队列。
+- 不引入认证。
+- 优先使用 Node 内置能力和少量聚焦的依赖。
+- 除了共享工具列表自然新增入口外，不改动现有工具。

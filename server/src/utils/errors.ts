@@ -21,3 +21,9 @@ export class NotFoundError extends AppError {
     super(message, 404, "NOT_FOUND");
   }
 }
+
+export class DependencyMissingError extends AppError {
+  constructor(message = "Required dependency is not available", details?: unknown) {
+    super(message, 503, "CONVERSION_DEPENDENCY_MISSING", details);
+  }
+}

@@ -6,6 +6,18 @@ export const tools = [
     category: "Local Tool"
   },
   {
+    slug: "word-pdf",
+    name: "Word/PDF 互转",
+    summary: "上传 Word 或 PDF 文件，通过后端转换后下载结果。",
+    category: "Document Tool"
+  },
+  {
+    slug: "watermark-remove",
+    name: "图片水印修复",
+    summary: "手动框选图片区域，由后端进行保守修复处理。",
+    category: "Image Tool"
+  },
+  {
     slug: "json-format",
     name: "JSON 格式化",
     summary: "格式化、压缩、校验 JSON，并复制结果。",

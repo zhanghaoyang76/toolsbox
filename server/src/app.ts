@@ -6,7 +6,9 @@ import rateLimit from "@fastify/rate-limit";
 import { env, allowedOrigins } from "./config/env.js";
 import { registerErrorHandler } from "./plugins/app-error-handler.js";
 import { registerContactRoutes } from "./routes/contact.routes.js";
+import { registerConversionRoutes } from "./routes/conversion.routes.js";
 import { registerHealthRoutes } from "./routes/health.routes.js";
+import { registerImageRoutes } from "./routes/image.routes.js";
 import { registerToolRoutes } from "./routes/tools.routes.js";
 
 export async function buildApp() {
@@ -14,6 +16,10 @@ export async function buildApp() {
     logger: {
       level: env.LOG_LEVEL
     }
+  });
+
+  app.addContentTypeParser(/^multipart\/form-data(?:;.*)?$/, { parseAs: "buffer", bodyLimit: 25 * 1024 * 1024 }, (_request, body, done) => {
+    done(null, body);
   });
 
   await app.register(helmet);
@@ -39,6 +45,8 @@ export async function buildApp() {
   await registerHealthRoutes(app);
   await registerToolRoutes(app);
   await registerContactRoutes(app);
+  await registerConversionRoutes(app);
+  await registerImageRoutes(app);
 
   app.setNotFoundHandler((request, reply) => {
     reply.status(404).send({
